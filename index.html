@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,intial-scale=1.0">
+<title>Chennai Air Quality Assistant</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f5f9;color:#111}
+header{background:#0f172a;color:#fff;padding:18px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;opacity:.8;font-size:13px}
+.container{max-width:520px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+label{font-weight:700;font-size:13px}
+select,input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;font-size:15px}
+.aqi-box{text-align:center;padding:16px;border-radius:12px;color:#fff}
+.aqi-box h2{font-size:48px;margin:0}
+.badge{display:inline-block;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;background:#fff;color:#111;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.mini{background:#f8fafc;padding:10px;border-radius:10px;text-align:center}
+.mini b{display:block;font-size:16px}
+.mini span{font-size:11px;color:#666}
+.bar{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:6px 0}
+.fill{height:100%}
+.advice{background:#ecfdf5;border:1px solid #a7f3d0;padding:12px;border-radius:10px;font-size:14px;line-height:1.5}
+button{background:#2563eb;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;font-weight:700;font-size:15px;cursor:pointer}
+.chat{height:180px;overflow:auto;background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:10px;font-size:14px}
+.msg{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff}
+.msg.ai{background:#dbeafe}
+.small{font-size:12px;color:#666;text-align:center}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{background:#e2e8f0;color:#111}
+.tabs button.active{background:#0f172a;color:#fff}
+</style>
+</head>
+<body>
+<header><h1>🌬️ Chennai Air Quality Assistant</h1><p>Urban Air Quality Assistant • PromptWars Challenge 06</p></header>
+<div class="container">
+<div class="tabs"><button class="active" onclick="showTab('check')">Check AQI</button><button onclick="showTab('compare')">Compare</button></div>
+
+<div id="check">
+<div class="card">
+<label>1. Choose Your Area in Chennai</label>
+<select id="area" onchange="update()"></select>
+<label>2. Who are you?</label>
+<select id="profile" onchange="update()">
+<option value="normal">Normal Person</option>
+<option value="kid">Kid (Below 12)</option>
+<option value="elderly">Elderly (60+)</option>
+<option value="asthma">Asthma / Breathing Problem</option>
+<option value="pregnant">Pregnant</option>
+</select>
+</div>
+
+<div class="card">
+<div id="aqiBox" class="aqi-box"></div>
+<div class="grid">
+<div class="mini"><span>PM2.5</span><b id="pm25">-</b></div>
+<div class="mini"><span>PM10</span><b id="pm10">-</b></div>
+<div class="mini"><span>Ozone</span><b id="o3">-</b></div>
+</div>
+</div>
+
+<div class="card"><b>⏰ Best Time Today</b><div id="times"></div></div>
+<div class="card"><b>💡 Personal Health Advice</b><div id="advice" class="advice"></div></div>
+
+<div class="card">
+<b>💬 Ask AI Assistant</b>
+<div class="chat" id="chat"><div class="msg ai">Hi! Ask me - "Can I go jogging now?" or "Can I take baby out?"</div></div>
+<input id="q" placeholder="Type: Can I go for jogging?">
+<button onclick="ask()">Ask AI</button>
+<div style="height:8px"></div>
+<button style="background:#059669" onclick="quick('Can I go for jogging now?')">🏃 Jogging?</button>
+<div style="height:8px"></div>
+<button style="background:#7c3aed" onclick="quick('Can I take my baby out today?')">👶 Baby Out?</button>
+</div>
+</div>
+
+<div id="compare" style="display:none">
+<div class="card">
+<label>Compare Area 1</label><select id="c1"></select>
+<label>Compare Area 2</label><select id="c2"></select>
+<button onclick="compare()">Compare Now</button>
+<div id="compareResult" style="margin-top:12px"></div>
+</div>
+</div>
+
+<p class="small">Demo data based on CPCB patterns for Chennai. For awareness only. • Built for PromptWars Virtual Challenge 06</p>
+</div>
+
+<script>
+const data={
+"Anna Nagar":{aqi:112,pm25:48,pm10:92,o3:32,times:[145,98,132],reason:"Vehicle traffic + construction dust"},
+"T Nagar":{aqi:168,pm25:78,pm10:128,o3:38,times:[185,142,172],reason:"Heavy shopping traffic + narrow roads"},
+"Velachery":{aqi:132,pm25:58,pm10:102,o3:30,times:[158,118,140],reason:"IT corridor traffic + construction"},
+"Adyar":{aqi:98,pm25:38,pm10:78,o3:28,times:[112,84,102],reason:"Near beach, better wind flow"},
+"OMR - Sholinganallur":{aqi:142,pm25:64,pm10:110,o3:35,times:[165,125,148],reason:"IT traffic + road work"},
+"Porur":{aqi:155,pm25:70,pm10:118,o3:34,times:[172,135,158],reason:"Junction traffic + dust"},
+"Manali":{aqi:198,pm25:102,pm10:155,o3:42,times:[215,175,200],reason:"Industrial area - factories"},
+"Tambaram":{aqi:108,pm25:44,pm10:88,o3:29,times:[130,95,112],reason:"Moderate traffic"},
+"Ennore":{aqi:215,pm25:118,pm10:168,o3:45,times:[235,195,220],reason:"Port + Thermal plant + Industries"},
+"Nungambakkam":{aqi:122,pm25:52,pm10:96,o3:31,times:[148,108,128],reason:"Central city traffic"}
+};
+function color(a){if(a<=50)return["Good","#16a34a"];if(a<=100)return["Moderate","#eab308"];if(a<=200)return["Poor","#f97316"];if(a<=300)return["Very Poor","#ef4444"];return["Severe","#7f1d1d"]}
+function fill(){let s="";for(let k in data){s+=`<option>${k}</option>`}document.getElementById("area").innerHTML=s;document.getElementById("c1").innerHTML=s;document.getElementById("c2").innerHTML=s;document.getElementById("c2").selectedIndex=1;update()}
+function update(){let area=document.getElementById("area").value;let p=document.getElementById("profile").value;let d=data[area];let [label,c]=color(d.aqi);document.getElementById("aqiBox").style.background=c;document.getElementById("aqiBox").innerHTML=`<div style="font-size:13px">AQI in ${area}</div><h2>${d.aqi}</h2><div class="badge">${label} • ${d.reason}</div>`;document.getElementById("pm25").innerText=d.pm25+" µg/m³";document.getElementById("pm10").innerText=d.pm10+" µg/m³";document.getElementById("o3").innerText=d.o3+" ppb";document.getElementById("times").innerHTML=`<p style="font-size:13px">Morning 7 AM: ${d.times[0]} AQI <div class="bar"><div class="fill" style="width:${d.times[0]/3}%;background:#f97316"></div></div>Afternoon 2 PM: ${d.times[1]} AQI <div class="bar"><div class="fill" style="width:${d.times[1]/3}%;background:#16a34a"></div></div>Evening 6 PM: ${d.times[2]} AQI <div class="bar"><div class="fill" style="width:${d.times[2]/3}%;background:#ef4444"></div></div><b>✅ Best time: 1 PM - 4 PM</b> - Air is cleanest then. Avoid 7-9 AM.`;let adv="";if(p=="normal"){adv=d.aqi<=100?"You are safe. You can go out normally. Drink water.":"AQI is "+d.aqi+" ("+label+"). You can go out but wear mask in traffic. Avoid jogging near main road. Best time 1-4 PM."}if(p=="kid"){adv=d.aqi<=100?"Safe for kids to play outside.":"⚠️ Not safe for kids to play outside for long. Keep kids indoors, close windows. If school, wear mask."}if(p=="elderly"){adv=d.aqi<=100?"Safe for morning walk, but walk in park not roadside.":"⚠️ Elderly please avoid morning walk today. Air is "+label+". Do indoor light exercise. Keep medicines ready."}if(p=="asthma"){adv=d.aqi<=100?"Be careful. Carry inhaler. Short walk is OK.":"🚨 DANGER for Asthma. AQI "+d.aqi+". Do NOT go jogging. Stay indoors. Keep inhaler + nebulizer ready. Wear N95 mask if you must go out. If breathing problem, see doctor."}if(p=="pregnant"){adv="🤰 Please avoid outdoor for long time today. Air is "+label+". Stay indoors, drink water, use mask if going out."}document.getElementById("advice").innerHTML=adv}
+function showTab(t){document.getElementById("check").style.display=t=="check"?"block":"none";document.getElementById("compare").style.display=t=="compare"?"block":"none"}
+function compare(){let a=document.getElementById("c1").value;let b=document.getElementById("c2").value;let da=data[a],db=data[b];let winner=da.aqi<db.aqi?a:b;document.getElementById("compareResult").innerHTML=`<b>${a}: ${da.aqi} AQI</b><br><b>${b}: ${db.aqi} AQI</b><br><br><div class="advice">✅ <b>${winner}</b> is cleaner today. Choose ${winner} for walk / outdoor.</div>`}
+function quick(txt){document.getElementById("q").value=txt;ask()}
+function ask(){let q=document.getElementById("q").value.toLowerCase();if(!q)return;let area=document.getElementById("area").value;let d=data[area];let chat=document.getElementById("chat");chat.innerHTML+=`<div class="msg">You: ${document.getElementById("q").value}</div>`;let ans="";if(q.includes("jog")||q.includes("walk")||q.includes("run")||q.includes("exercise")){ans=d.aqi<=100?`Yes, you can jog in ${area} today. AQI is ${d.aqi}, safe. Best time 1-4 PM.`:`No, don't jog in ${area} today. AQI is ${d.aqi} (${color(d.aqi)[0]}). Do indoor exercise. Best time tomorrow 1-4 PM.`}else if(q.includes("baby")||q.includes("kid")||q.includes("child")){ans=d.aqi<=100?`Yes, baby can go out for short time. AQI ${d.aqi} is OK.`:`Better not take baby out today in ${area}. AQI ${d.aqi} is Poor. Baby lungs are sensitive. Keep indoors.`}else if(q.includes("mask")){ans=d.aqi<=100?`Mask not needed today, AQI ${d.aqi} is OK.`:`Yes, wear N95 mask today in ${area}. AQI ${d.aqi} is high. Cloth mask is not enough.`}else if(q.includes("school")){ans=d.aqi>200?`Avoid sending kid to school outdoor play today. AQI ${d.aqi} Very Poor.`:`School is OK, but ask kid to wear mask and avoid outdoor play.`}else{ans=`In ${area}, AQI is ${d.aqi} (${color(d.aqi)[0]}). Main reason: ${d.reason}. Best time to go out is 1-4 PM. Wear mask if AQI >100. Drink water.`}chat.innerHTML+=`<div class="msg ai">AI: ${ans}</div>`;document.getElementById("q").value="";chat.scrollTop=chat.scrollHeight}
+fill();
+</script>
+</body>
+</html>
