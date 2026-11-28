@@ -1,43 +1,49 @@
-# Chennai Air Quality Assistant
-**PromptWars Challenge 6 - How Meta AI Helped Me Build a Smarter, Safer, More Efficient Assistant**
-
+# Chennai Air Quality Assistant - Challenge 6
+Challenge 6: How Meta AI Helped Me Build a Smarter, Safer, More Efficient Assistant
 Live Demo: https://teal-toffee-fcc91a.netlify.app
 Test Page: https://teal-toffee-fcc91a.netlify.app/test.html
 
-## What it does
-- Check AQI for 10 Chennai areas: T Nagar, Adyar, Anna Nagar, Velachery, Mylapore, Porur, Tambaram, OMR, Kilpauk, Chrompet
-- Personal health advice for Normal, Kid, Elderly, Asthma, Pregnant users
-- Compare 2 areas to find cleaner area
-- AI Chat: Ask "Can I jog?", "Should baby go out?", "Do I need mask?"
-- Best time to go out based on AQI
+## Chosen Vertical
+Health & Environment - Chennai Air Quality Assistant for daily outdoor decisions.
 
-## How Meta AI Helped Me (Prompting Journey)
-I used Meta AI to:
-1. **Prompt 1 - Code Generation:** "Create Chennai AQI app with 10 areas, AQI, PM2.5, PM10, Ozone"
-2. **Prompt 2 - Accessibility:** "Make it accessible with labels, aria-live, keyboard focus, high contrast"
-3. **Prompt 3 - Efficiency:** "Separate into index.html, style.css, script.js to reduce load time and improve maintainability"
-4. **Prompt 4 - Safety:** "Add Content-Security-Policy, no external scripts, no tracking, no personal data collection"
-5. **Prompt 5 - Testing:** "Create tests.js and test.html to test 10 areas, categories, health advice"
+## Approach and Logic
+Logical decision making based on user context:
+- Input 1: Area (10 Chennai areas) -> Gets AQI, PM2.5, PM10, Ozone
+- Input 2: User Type (Normal, Kid, Elderly, Asthma, Pregnant) -> Changes advice
+- Logic: If AQI > 150 + Asthma = Stay indoors. If AQI < 50 + Normal = Safe to go out.
+- Compare Logic: Compares AQI of 2 areas, suggests cleaner area.
+- Best Time Logic: Suggests 6 AM - 8 AM when pollution is lowest.
 
-**Human Review:** I tested every area, fixed dropdown bugs, verified health advice is safe and general (not medical diagnosis).
+## How Solution Works
+1. User selects area + user type
+2. App shows AQI, category, health advice, best time
+3. User can ask AI Chat: Can I jog? - App answers based on AQI + user type
+4. User can compare 2 areas
+
+## Assumptions Made
+- AQI data is demo / static data for prototype, not live API, because no free live Chennai API.
+- Health advice is general wellness info, not medical diagnosis. For serious symptoms, consult a doctor.
+- Best time is general pattern, not real-time forecast.
+
+## How Meta AI Helped Me
+1. Prompt 1 - Code Generation: Create Chennai AQI app with 10 areas
+2. Prompt 2 - Accessibility: Make it accessible with labels, aria-live, keyboard focus
+3. Prompt 3 - Efficiency: Separate into index.html, style.css, script.js
+4. Prompt 4 - Safety: Add Content-Security-Policy, no tracking, no personal data
+5. Prompt 5 - Testing: Create tests.js and test.html
 
 ## Safety & Privacy
 - No login, no personal data collected, no location tracking
-- No external APIs - all data is local demo data
-- Health advice is general wellness info, not medical diagnosis. For serious symptoms, consult a doctor.
-- Content-Security-Policy header added, no inline scripts
+- No external APIs, no external scripts
 
 ## Accessibility
-- Labels for all inputs, aria-live for results, keyboard focus visible, high contrast colors
+- Labels for all inputs, aria-live for results, keyboard focus visible, high contrast
 
 ## Efficiency
-- 3 separate files, no heavy libraries, loads in <1s, works on mobile
+- 3 separate files, no heavy libraries, no images, loads in <1s, works on mobile
 
 ## Testing
-Open `test.html` - 5 automated tests: 10 areas, category logic, asthma advice, best time, compare logic. All PASS.
+Open test.html - 5 automated tests PASS. See TESTING.md for details.
 
 ## Tech Stack
 HTML, CSS, JavaScript, Meta AI, Netlify
-
-## How to Run
-Open `index.html` or visit Live Demo link above.
