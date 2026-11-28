@@ -1,0 +1,9 @@
+/* Chennai Air Quality Assistant - Accessible & Efficient Styles */
+body{font-family:Arial,sans-serif;margin:0;padding:0;background:#f6f8fa;color:#111;line-height:1.6}
+header,footer{background:#0b3d5f;color:#fff;padding:20px;text-align:center}
+main{max-width:800px;margin:auto;padding:20px}
+section{background:#fff;border:1px solid #ddd;border-radius:10px;padding:20px;margin-bottom:20px}
+label{display:block;margin:12px 0 4px;font-weight:bold}
+select,input,button{width:100%;padding:12px;font-size:16px;border:1px solid #555;border-radius:8px}
+button{background:#0b3d5f;color:#fff;cursor:pointer;margin-top:12px;font-weight:bold}
+button:focus,select:focus,input:focus{outline:3px solid #ff9800}
